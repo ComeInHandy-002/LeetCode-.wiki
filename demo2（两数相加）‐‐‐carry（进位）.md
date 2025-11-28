@@ -131,6 +131,45 @@ struct ListNode* addTwoNumbers(struct ListNode* l1, struct ListNode* l2)
     return dummy.next;
 }
 ```
+### 📌 为什么说“标准最快写法”都用栈 dummy？
+
+**官方题解和所有竞赛标准写法，都是这么写的：**
+
+```c
+struct ListNode dummy = {0, NULL};
+struct ListNode *tail = &dummy;
+```
+
+**原因：**
+
+- 避免多一次 malloc
+
+- 避免 free 的麻烦
+
+- 内存连续、栈访问更快
+
+- tail = &dummy 更安全，更好优化
+
+- dummy.next 最终就是结果链表头
+
+### 🔬 两种Dummy节点创建方式对比
+
+| 写法 | 内存位置 | 是否malloc | 是否需要free | 性能 |
+|------|----------|------------|--------------|------|
+| malloc创建dummy | 堆 | 是 | 是 | ❌ 慢 |
+| 栈上创建dummy | 栈 | 否 | 否 | ✔ 非常快(O(1)) |
+
+#### 核心结论
+
+🎯 **栈上dummy在性能、简洁性、内存管理上都完胜**
+
+#### 🎁 最标准最快的代码片段
+
+```c
+struct ListNode dummy = {0, NULL};  // 栈上变量
+struct ListNode* tail = &dummy;     // 指向dummy
+```
+
 ## ✅ 最省内存版本（不使用 dummy，不额外 malloc 临时节点，只 malloc 必要的新节点）
 
 ```c
@@ -167,3 +206,28 @@ struct ListNode* addTwoNumbers(struct ListNode* l1, struct ListNode* l2)
     return head;
 }
 ```
+
+### 内存效率分析：dummy节点 vs 无dummy节点版本
+
+#### 对比表格
+
+| 项目 | dummy版本 | 本版本 |
+|------|------------|---------|
+| dummy额外节点 | ❌ 1个 | ✔ 无 |
+| 额外变量 | 少量 | 相同 |
+| 新建节点数量 | 结果长度 + 1(dummy) | 只有结果长度 |
+| 内存使用 | 多1个节点 | **最低可能值** |
+
+#### 核心结论
+
+⭐ **这是 `addTwoNumbers` 在 C 语言中可达到的最小内存开销**
+
+#### 关键分析
+
+- **无法避免的开销**：必须为输出链表的每个数字位分配节点
+- **可优化的开销**：dummy 节点是**完全可避免**的额外开销
+- **内存效率极限**：本版本只分配了**绝对必要**的节点数量
+
+#### 技术原理
+
+无dummy版本通过巧妙的指针操作和条件判断，在保证代码正确性的同时，完全消除了辅助节点的内存开销，达到了该算法在C语言中的内存使用理论下限。
